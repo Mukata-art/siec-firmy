@@ -1,0 +1,56 @@
+! R1 - Cisco ISR 4331 (IOS 15.4)
+! UWAGA: plik zrekonstruowany na podstawie wpisanych komend, nie jest to
+! bezposredni zrzut "show running-config". Mozna go podmienic na wlasny
+! wynik: R1# show running-config
+!
+hostname R1
+!
+! ---------- DHCP ----------
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+!
+ip dhcp pool BIURO
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool IT
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool GOSCIE
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 8.8.8.8
+!
+! ---------- Router-on-a-stick ----------
+interface GigabitEthernet0/0/0
+ description TRUNK do SW1 Gi0/1
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0/0.10
+ description VLAN 10 BIURO
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface GigabitEthernet0/0/0.20
+ description VLAN 20 IT
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+interface GigabitEthernet0/0/0.30
+ description VLAN 30 GOSCIE
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip access-group GOSCIE-BLOKADA in
+!
+! ---------- ACL: izolacja sieci goscinnej ----------
+ip access-list extended GOSCIE-BLOKADA
+ deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255
+ deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip any any
+!
+end

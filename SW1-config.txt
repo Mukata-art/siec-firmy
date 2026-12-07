@@ -1,0 +1,69 @@
+! SW1 - Cisco Catalyst 2960 (IOS 15.0)
+! Konfiguracja przelacznika dostepowego: VLAN 10/20/30 + trunk do R1
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW1
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan 10
+ name BIURO
+!
+vlan 20
+ name IT
+!
+vlan 30
+ name GOSCIE
+!
+interface FastEthernet0/1
+ description PC0 - BIURO
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/2
+ description PC1 - BIURO
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/3
+ description PC2 - IT
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/4
+ description PC3 - IT
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/5
+ description PC4 - GOSCIE
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/6
+ description PC5 - GOSCIE
+ switchport access vlan 30
+ switchport mode access
+!
+interface GigabitEthernet0/1
+ description TRUNK do R1 G0/0/0
+ switchport trunk allowed vlan 10,20,30
+ switchport mode trunk
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
